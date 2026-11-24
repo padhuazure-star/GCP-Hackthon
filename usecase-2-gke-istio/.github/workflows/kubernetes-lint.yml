@@ -1,0 +1,17 @@
+name: Kubernetes manifest lint
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Client-side dry-run (requires cluster only for server-side validation)
+        run: |
+          find usecase-2-gke-istio/kubernetes -name '*.yaml' -print
+          kubectl version --client

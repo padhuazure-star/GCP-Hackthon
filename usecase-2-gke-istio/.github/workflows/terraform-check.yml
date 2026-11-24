@@ -1,0 +1,20 @@
+name: GKE Terraform checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - run: terraform fmt -check -recursive
+      - working-directory: usecase-2-gke-istio/terraform
+        run: |
+          terraform init -backend=false
+          terraform validate

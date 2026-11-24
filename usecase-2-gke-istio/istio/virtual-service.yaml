@@ -1,0 +1,18 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: payment-canary
+  namespace: dev
+spec:
+  hosts:
+    - payment-service.dev.svc.cluster.local
+  http:
+    - route:
+        - destination:
+            host: payment-service.dev.svc.cluster.local
+            subset: v1
+          weight: 90
+        - destination:
+            host: payment-service.dev.svc.cluster.local
+            subset: v2
+          weight: 10

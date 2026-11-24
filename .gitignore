@@ -1,0 +1,13 @@
+**/.terraform/*
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+!**/*.tfvars.example
+**/.terraform.lock.hcl
+.DS_Store
+*.log
+kubeconfig*
+.env
+
+*.tfplan
+!*-values.auto.tfvars

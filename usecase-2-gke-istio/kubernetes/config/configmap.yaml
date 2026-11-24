@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-config
+  namespace: dev
+data:
+  PAYMENT_SERVICE_URL: "http://payment-service.dev.svc.cluster.local"
+  LOG_LEVEL: "info"
