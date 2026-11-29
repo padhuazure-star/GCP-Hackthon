@@ -19,9 +19,11 @@ spec:
         app: order-service
     spec:
       serviceAccountName: order-ksa
+      nodeSelector:
+        pool: general
       containers:
         - name: order
-          image: ghcr.io/REPLACE_ME/order-service:1.0.0
+          image: asia-south1-docker.pkg.dev/project-6310d550-060c-4d43-9ac/hackathon-apps/order-service:1.0.0
           ports:
             - name: http
               containerPort: 8080
@@ -36,12 +38,18 @@ spec:
               cpu: 500m
               memory: 512Mi
           startupProbe:
-            httpGet: { path: /health/startup, port: http }
+            httpGet:
+              path: /health/startup
+              port: http
             failureThreshold: 30
             periodSeconds: 5
           readinessProbe:
-            httpGet: { path: /health/ready, port: http }
+            httpGet:
+              path: /health/ready
+              port: http
             periodSeconds: 5
           livenessProbe:
-            httpGet: { path: /health/live, port: http }
+            httpGet:
+              path: /health/live
+              port: http
             periodSeconds: 10

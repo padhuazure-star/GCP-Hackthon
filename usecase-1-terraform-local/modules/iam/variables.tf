@@ -8,7 +8,7 @@ variable "title" {
   type = string
 }
 variable "description" {
-  type = string
+  type    = string
   default = "Managed by Terraform"
 }
 variable "permissions" {

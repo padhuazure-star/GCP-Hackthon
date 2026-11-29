@@ -5,7 +5,7 @@ variable "bucket_name" {
   type = string
 }
 variable "location" {
-  type = string
+  type    = string
   default = "ASIA-SOUTH1"
 }
 variable "labels" {
@@ -13,6 +13,6 @@ variable "labels" {
   default = {}
 }
 variable "versioning_enabled" {
-  type = bool
+  type    = bool
   default = true
 }

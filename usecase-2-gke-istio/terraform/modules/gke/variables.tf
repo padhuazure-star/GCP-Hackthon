@@ -23,10 +23,15 @@ variable "release_channel" {
   type = string
 }
 variable "deletion_protection" {
-  type = bool
+  type    = bool
   default = true
 }
 variable "labels" {
   type    = map(string)
   default = {}
+}
+variable "authorized_network_cidr" {
+  description = "Authorized network for GKE access"
+  type        = string
+  sensitive   = true
 }

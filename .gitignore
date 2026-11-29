@@ -11,3 +11,12 @@ kubeconfig*
 
 *.tfplan
 !*-values.auto.tfvars
+
+**/local.auto.tfvars
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/.terraform/
+gha-creds-*.json
+*.pem
+*.key

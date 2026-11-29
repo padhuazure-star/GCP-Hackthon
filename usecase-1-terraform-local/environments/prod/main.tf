@@ -18,14 +18,14 @@ module "network" {
 }
 
 module "compute" {
-  count                = var.create_compute ? 1 : 0
-  source               = "../../modules/compute"
-  project_id           = var.project_id
-  name                 = "${local.name_prefix}-vm"
-  zone                 = var.zone
-  machine_type         = "e2-small"
-  subnet_self_link     = module.network.subnet_self_link
-  labels               = local.common_labels
+  count            = var.create_compute ? 1 : 0
+  source           = "../../modules/compute"
+  project_id       = var.project_id
+  name             = "${local.name_prefix}-vm"
+  zone             = var.zone
+  machine_type     = "e2-small"
+  subnet_self_link = module.network.subnet_self_link
+  labels           = local.common_labels
 }
 
 module "storage" {

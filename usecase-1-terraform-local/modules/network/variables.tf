@@ -25,3 +25,10 @@ variable "labels" {
   type    = map(string)
   default = {}
 }
+variable "secondary_ip_ranges" {
+  type = list(object({
+    range_name    = string
+    ip_cidr_range = string
+  }))
+  default = []
+}

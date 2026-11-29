@@ -11,10 +11,10 @@ variable "google_service_account_id" {
   type = string
 }
 variable "google_service_account_display_name" {
-  type = string
+  type    = string
   default = "GKE workload identity service account"
 }
 variable "roles" {
-  type = list(string)
+  type    = list(string)
   default = []
 }

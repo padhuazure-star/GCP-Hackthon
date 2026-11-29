@@ -1,0 +1,198 @@
+
+name: GKE Microservices CI-CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'usecase-2-gke-istio/applications/**'
+      - '.github/workflows/gke-cicd.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'usecase-2-gke-istio/applications/**'
+      - '.github/workflows/gke-cicd.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_ID: project-6310d550-060c-4d43-9ac
+  REGION: asia-south1
+  CLUSTER_NAME: hackathon-gke-dev
+  NAMESPACE: dev
+  REGISTRY: asia-south1-docker.pkg.dev/project-6310d550-060c-4d43-9ac/hackathon-apps
+
+jobs:
+  ci:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Validate Python applications
+        run: |
+          python3 -m py_compile usecase-2-gke-istio/applications/order-service/app.py
+          python3 -m py_compile usecase-2-gke-istio/applications/payment-service/app.py
+
+      - name: Build Order image
+        run: |
+          docker build \
+            -t order-service:${GITHUB_SHA} \
+            usecase-2-gke-istio/applications/order-service
+
+      - name: Build Payment image
+        run: |
+          docker build \
+            --build-arg APP_VERSION=v1 \
+            -t payment-service:${GITHUB_SHA} \
+            usecase-2-gke-istio/applications/payment-service
+
+      - name: Start test containers
+        run: |
+          docker network create ci-network
+
+          docker run -d \
+            --name payment-service \
+            --network ci-network \
+            payment-service:${GITHUB_SHA}
+
+          docker run -d \
+            --name order-service \
+            --network ci-network \
+            -e PAYMENT_SERVICE_URL=http://payment-service:8080 \
+            -p 127.0.0.1:8080:8080 \
+            order-service:${GITHUB_SHA}
+
+      - name: Test application health
+        run: |
+          curl --fail --retry 15 --retry-all-errors \
+            --retry-delay 2 \
+            http://localhost:8080/health/ready
+
+      - name: Test Order and Payment integration
+        run: |
+          curl --fail --retry 10 --retry-all-errors \
+            --retry-delay 2 \
+            http://localhost:8080/order > response.json
+
+          python3 - <<'PY'
+          import json
+          with open("response.json") as f:
+              response = json.load(f)
+          assert response["order_status"] == "CONFIRMED"
+          assert response["payment"]["payment_status"] == "SUCCESS"
+          assert response["payment"]["version"] == "v1"
+          print("Integration test passed")
+          PY
+
+      - name: Display logs on failure
+        if: failure()
+        run: |
+          docker logs order-service || true
+          docker logs payment-service || true
+
+      - name: Export tested Docker images
+        run: |
+          docker save \
+            order-service:${GITHUB_SHA} \
+            payment-service:${GITHUB_SHA} \
+            -o images.tar
+
+      - name: Upload tested images
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-images
+          path: images.tar
+          retention-days: 1
+
+  cd:
+    name: Push and Deploy to GKE
+    needs: ci
+    runs-on: ubuntu-latest
+
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+    concurrency:
+      group: gke-dev-deployment
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Download tested images
+        uses: actions/download-artifact@v4
+        with:
+          name: tested-images
+
+      - name: Load Docker images
+        run: docker load -i images.tar
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/67750003871/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-cicd-sa@project-6310d550-060c-4d43-9ac.iam.gserviceaccount.com
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: gke-gcloud-auth-plugin,kubectl
+
+      - name: Configure Artifact Registry authentication
+        run: |
+          gcloud auth configure-docker \
+            asia-south1-docker.pkg.dev --quiet
+
+      - name: Tag and push Docker images
+        run: |
+          docker tag order-service:${GITHUB_SHA} \
+            ${REGISTRY}/order-service:${GITHUB_SHA}
+
+          docker tag payment-service:${GITHUB_SHA} \
+            ${REGISTRY}/payment-service:${GITHUB_SHA}
+
+          docker push ${REGISTRY}/order-service:${GITHUB_SHA}
+          docker push ${REGISTRY}/payment-service:${GITHUB_SHA}
+
+      - name: Connect to GKE
+        run: |
+          gcloud container clusters get-credentials \
+            "${CLUSTER_NAME}" \
+            --region="${REGION}" \
+            --project="${PROJECT_ID}" \
+            --dns-endpoint
+
+      - name: Deploy Payment service
+        run: |
+          kubectl set image deployment/payment-v1 \
+            payment=${REGISTRY}/payment-service:${GITHUB_SHA} \
+            -n "${NAMESPACE}"
+
+          kubectl rollout status deployment/payment-v1 \
+            -n "${NAMESPACE}" --timeout=300s
+
+      - name: Deploy Order service
+        run: |
+          kubectl set image deployment/order-service \
+            order=${REGISTRY}/order-service:${GITHUB_SHA} \
+            -n "${NAMESPACE}"
+
+          kubectl rollout status deployment/order-service \
+            -n "${NAMESPACE}" --timeout=300s
+
+      - name: Verify deployments
+        run: |
+          kubectl get deployments -n "${NAMESPACE}"
+          kubectl get pods -n "${NAMESPACE}" -o wide
+          kubectl get services -n "${NAMESPACE}"
