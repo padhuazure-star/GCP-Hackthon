@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,21 +17,51 @@ spec:
         version: v2
     spec:
       serviceAccountName: payment-ksa
+
+      nodeSelector:
+        pool: payment
+
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: payment
+          effect: NoSchedule
+
       containers:
         - name: payment
-          image: ghcr.io/REPLACE_ME/payment-service:2.0.0
+          image: asia-south1-docker.pkg.dev/project-6310d550-060c-4d43-9ac/hackathon-apps/payment-service:2.0.0
+
           ports:
             - name: http
               containerPort: 8080
+
           env:
             - name: APP_VERSION
               value: "v2"
+
           resources:
-            requests: { cpu: 100m, memory: 128Mi }
-            limits: { cpu: 500m, memory: 512Mi }
-          readinessProbe:
-            httpGet: { path: /health/ready, port: http }
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          startupProbe:
+            httpGet:
+              path: /health/startup
+              port: http
+            failureThreshold: 30
             periodSeconds: 5
+
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+
           livenessProbe:
-            httpGet: { path: /health/live, port: http }
+            httpGet:
+              path: /health/live
+              port: http
             periodSeconds: 10

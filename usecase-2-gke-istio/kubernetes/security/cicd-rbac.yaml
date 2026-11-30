@@ -1,3 +1,4 @@
+
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -10,7 +11,7 @@ rules:
 
   - apiGroups: ["apps"]
     resources: ["deployments"]
-    resourceNames: ["order-service", "payment-v1"]
+    resourceNames: ["order-service", "payment-v2"]
     verbs: ["patch"]
 
   - apiGroups: ["apps"]
@@ -35,4 +36,3 @@ roleRef:
   kind: Role
   name: github-cicd-deployer
   apiGroup: rbac.authorization.k8s.io
-  
