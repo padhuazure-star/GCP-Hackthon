@@ -60,6 +60,7 @@ jobs:
           docker run -d \
             --name payment-service \
             --network ci-network \
+            -e SECRET_MANAGER_ENABLED=false \
             payment-service:v2-${GITHUB_SHA}
 
           docker run -d \
@@ -175,9 +176,27 @@ jobs:
 
       - name: Deploy Payment v2
         run: |
-          kubectl set image deployment/payment-v2 \
-            payment=${REGISTRY}/payment-service:v2-${GITHUB_SHA} \
-            -n "${NAMESPACE}"
+          kubectl patch deployment payment-v2 \
+            -n "${NAMESPACE}" \
+            --type=strategic \
+            -p "{
+              \"spec\": {
+                \"template\": {
+                  \"spec\": {
+                    \"containers\": [{
+                      \"name\": \"payment\",
+                      \"image\": \"${REGISTRY}/payment-service:v2-${GITHUB_SHA}\",
+                      \"env\": [
+                        {\"name\": \"SECRET_MANAGER_ENABLED\", \"value\": \"true\"},
+                        {\"name\": \"GCP_PROJECT_ID\", \"value\": \"${PROJECT_ID}\"},
+                        {\"name\": \"SECRET_ID\", \"value\": \"payment-api-key\"},
+                        {\"name\": \"SECRET_VERSION\", \"value\": \"latest\"}
+                      ]
+                    }]
+                  }
+                }
+              }
+            }"
 
           kubectl rollout status deployment/payment-v2 \
             -n "${NAMESPACE}" --timeout=300s
