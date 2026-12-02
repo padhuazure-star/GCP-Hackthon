@@ -1,0 +1,22 @@
+{
+  "displayName": "GKE High P95 Latency",
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "P95 latency above 500 milliseconds",
+      "conditionPrometheusQueryLanguage": {
+        "query": "histogram_quantile(0.95, sum by (le, destination_workload) (rate(istio_request_duration_milliseconds_bucket{namespace=\"dev\",reporter=\"destination\"}[5m]))) > 500",
+        "duration": "300s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "documentation": {
+    "content": "Application P95 latency is above 500 milliseconds. Check CPU, memory, downstream service response times, application logs and Istio metrics.",
+    "mimeType": "text/markdown"
+  },
+  "notificationChannels": [
+    "projects/project-6310d550-060c-4d43-9ac/notificationChannels/11766309467499195691"
+  ]
+}

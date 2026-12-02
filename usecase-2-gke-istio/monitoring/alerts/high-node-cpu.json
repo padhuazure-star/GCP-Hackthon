@@ -1,0 +1,22 @@
+{
+  "displayName": "GKE High Node CPU",
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "Node CPU above 80 percent",
+      "conditionPrometheusQueryLanguage": {
+        "query": "100 * avg by (node_name) ({\"kubernetes.io/node/cpu/allocatable_utilization\", monitored_resource=\"k8s_node\", cluster_name=\"hackathon-gke-dev\"}) > 80",
+        "duration": "300s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "documentation": {
+    "content": "GKE node CPU utilization is above 80 percent. Check node capacity, pod CPU usage and cluster autoscaling.",
+    "mimeType": "text/markdown"
+  },
+  "notificationChannels": [
+    "projects/project-6310d550-060c-4d43-9ac/notificationChannels/11766309467499195691"
+  ]
+}

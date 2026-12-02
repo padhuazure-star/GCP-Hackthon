@@ -1,0 +1,20 @@
+
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: order-virtual-service
+  namespace: dev
+spec:
+  hosts:
+    - app.example.com
+  gateways:
+    - app-gateway
+  http:
+    - match:
+        - uri:
+            exact: /order
+      route:
+        - destination:
+            host: order-service.dev.svc.cluster.local
+            port:
+              number: 80

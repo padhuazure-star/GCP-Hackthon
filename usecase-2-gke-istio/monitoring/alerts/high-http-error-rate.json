@@ -1,0 +1,22 @@
+{
+  "displayName": "GKE High HTTP 5xx Error Rate",
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "HTTP 5xx error rate above 5 percent",
+      "conditionPrometheusQueryLanguage": {
+        "query": "100 * sum by (destination_workload) (rate(istio_requests_total{namespace=\"dev\",reporter=\"destination\",response_code=~\"5..\"}[5m])) / sum by (destination_workload) (rate(istio_requests_total{namespace=\"dev\",reporter=\"destination\"}[5m])) > 5",
+        "duration": "300s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "documentation": {
+    "content": "HTTP 5xx error rate is above 5 percent. Check application logs, pod health, service endpoints and Istio traffic routing.",
+    "mimeType": "text/markdown"
+  },
+  "notificationChannels": [
+    "projects/project-6310d550-060c-4d43-9ac/notificationChannels/11766309467499195691"
+  ]
+}

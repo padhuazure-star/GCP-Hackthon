@@ -89,6 +89,9 @@ resource "google_container_node_pool" "general" {
   cluster        = google_container_cluster.this.name
   node_count     = 1
   node_locations = ["${var.region}-a"]
+  lifecycle {
+    ignore_changes = [node_count]
+  }
 
   autoscaling {
     min_node_count = 1
@@ -126,6 +129,9 @@ resource "google_container_node_pool" "payment" {
   cluster        = google_container_cluster.this.name
   node_count     = 1
   node_locations = ["${var.region}-a"]
+  lifecycle {
+    ignore_changes = [node_count]
+  }
 
   autoscaling {
     min_node_count = 1

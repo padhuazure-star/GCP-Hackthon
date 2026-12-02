@@ -1,0 +1,22 @@
+{
+  "displayName": "GKE HPA Maximum Replicas",
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "HPA reaches maximum replicas",
+      "conditionPrometheusQueryLanguage": {
+        "query": "kube_horizontalpodautoscaler_status_current_replicas{cluster=\"hackathon-gke-dev\",namespace=\"dev\"} >= kube_horizontalpodautoscaler_spec_max_replicas{cluster=\"hackathon-gke-dev\",namespace=\"dev\"}",
+        "duration": "300s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "documentation": {
+    "content": "HPA has reached its maximum configured replicas for 5 minutes. Check application traffic, CPU utilization, resource requests, pending pods and cluster autoscaler capacity.",
+    "mimeType": "text/markdown"
+  },
+  "notificationChannels": [
+    "projects/project-6310d550-060c-4d43-9ac/notificationChannels/11766309467499195691"
+  ]
+}

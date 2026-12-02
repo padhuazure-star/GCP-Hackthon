@@ -1,0 +1,22 @@
+{
+  "displayName": "GKE High Container Restarts",
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "Container restarts reach 3 within 5 minutes",
+      "conditionPrometheusQueryLanguage": {
+        "query": "sum by (pod_name, container_name) (increase({\"kubernetes.io/container/restart_count\", monitored_resource=\"k8s_container\", cluster_name=\"hackathon-gke-dev\", namespace_name=\"dev\"}[5m])) >= 3",
+        "duration": "0s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "documentation": {
+    "content": "Container restart count increased by at least 3 within 5 minutes. Check CrashLoopBackOff, OOMKilled, application logs, configuration and liveness probe failures.",
+    "mimeType": "text/markdown"
+  },
+  "notificationChannels": [
+    "projects/project-6310d550-060c-4d43-9ac/notificationChannels/11766309467499195691"
+  ]
+}

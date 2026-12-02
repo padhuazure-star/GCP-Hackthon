@@ -1,0 +1,22 @@
+apiVersion: monitoring.googleapis.com/v1
+kind: PodMonitoring
+metadata:
+  name: istio-microservices
+  namespace: dev
+spec:
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - order-service
+          - payment-service
+  endpoints:
+    - port: 15090
+      path: /stats/prometheus
+      interval: 30s
+      metricRelabeling:
+        - action: keep
+          sourceLabels:
+            - __name__
+          regex: 'istio_requests_total|istio_request_duration_milliseconds_(bucket|sum|count)'

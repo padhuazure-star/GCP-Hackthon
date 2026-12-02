@@ -1,0 +1,22 @@
+{
+  "displayName": "GKE High Node Memory",
+  "combiner": "OR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "Node memory above 80 percent",
+      "conditionPrometheusQueryLanguage": {
+        "query": "100 * sum by (node_name) ({\"kubernetes.io/node/memory/allocatable_utilization\", monitored_resource=\"k8s_node\", cluster_name=\"hackathon-gke-dev\"}) > 80",
+        "duration": "300s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "documentation": {
+    "content": "GKE node memory utilization is above 80 percent. Check pod memory usage, memory limits, OOMKilled events and node capacity.",
+    "mimeType": "text/markdown"
+  },
+  "notificationChannels": [
+    "projects/project-6310d550-060c-4d43-9ac/notificationChannels/11766309467499195691"
+  ]
+}
